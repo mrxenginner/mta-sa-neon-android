@@ -120,7 +120,9 @@ int QuicGameClient::Status(std::string& error) const {
     return result;
 }
 int QuicGameClient::Poll(uint8_t* kind, uint32_t* bits, uint8_t* payload, int capacity) {
-    return NeonGamePoll(connection->handle, kind, bits, payload, capacity);
+    // The server fragments reliable messages over 256 KiB (NGP2); PollEx reports their size
+    // instead of closing the connection as NeonGamePoll does.
+    return NeonGamePollEx(connection->handle, kind, bits, payload, capacity);
 }
 bool QuicGameClient::Send(uint8_t kind, uint32_t bits, const uint8_t* payload, uint8_t mode, uint8_t channel) {
     if (connection->status.load() != 1) return false;
